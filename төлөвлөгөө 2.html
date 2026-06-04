@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хаан Шоргоолж Компанийн Ажилчдын Өдөр Тутмын Хуваарь</title>
+<style>
+  :root {
+    --gold: #D4920A; --gold-light: #F5C842; --gold-dark: #A67208;
+    --green: #1B7A4E; --green-light: #2AA866;
+    --dark: #0F1419; --dark2: #161E26; --dark3: #1E2A34; --dark4: #243040;
+    --text: #F0E6CC; --text-muted: #8A9BB0; --text-dim: #5A6B7A;
+    --border: rgba(212,146,10,0.2); --border-light: rgba(212,146,10,0.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--dark); color:var(--text); font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; min-height:100vh; }
+  @media print {
+    body { background:#fff; color:#111; }
+    .print-btn,.tab-nav { display:none; }
+    .tab-content { display:block !important; }
+    :root { --dark:#fff;--dark2:#f5f5f5;--dark3:#ebebeb;--dark4:#e0e0e0;--text:#111;--text-muted:#444;--text-dim:#888;--gold:#b8860b;--green:#1a6b40;--border:rgba(0,0,0,0.15);--border-light:rgba(0,0,0,0.06); }
+  }
+  .container { max-width:960px; margin:0 auto; padding:0 1rem 3rem; }
+  header { background:linear-gradient(180deg,var(--dark2) 0%,var(--dark) 100%); border-bottom:1px solid var(--border); padding:2rem 1rem 1.5rem; text-align:center; position:relative; }
+  header .pickaxe { font-size:2.2rem; margin-bottom:0.5rem; }
+  header h1 { font-size:1.6rem; font-weight:700; letter-spacing:0.05em; color:var(--gold-light); text-transform:uppercase; }
+  header p { font-size:0.85rem; color:var(--text-muted); margin-top:0.3rem; }
+  .print-btn { position:absolute; top:1.5rem; right:1rem; background:transparent; border:1px solid var(--border); color:var(--gold); padding:0.4rem 0.9rem; font-size:0.8rem; cursor:pointer; border-radius:4px; letter-spacing:0.05em; }
+  .print-btn:hover { background:var(--border-light); }
+  .tab-nav { display:flex; gap:0; border-bottom:1px solid var(--border); background:var(--dark2); overflow-x:auto; scrollbar-width:none; }
+  .tab-nav::-webkit-scrollbar { display:none; }
+  .tab-btn { background:transparent; border:none; border-bottom:2px solid transparent; color:var(--text-muted); padding:0.8rem 1rem; font-size:0.75rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; cursor:pointer; white-space:nowrap; transition:all 0.2s; }
+  .tab-btn.active { color:var(--gold-light); border-bottom-color:var(--gold); }
+  .tab-btn:hover:not(.active) { color:var(--text); background:var(--border-light); }
+  .tab-content { display:none; padding-top:2rem; }
+  .tab-content.active { display:block; }
+  .role-section { background:var(--dark2); border:1px solid var(--border); border-radius:8px; margin-bottom:1.5rem; overflow:hidden; }
+  .role-header { display:flex; align-items:center; gap:0.75rem; padding:1rem 1.25rem; border-bottom:1px solid var(--border-light); background:var(--dark3); }
+  .role-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .dot-day { background:var(--gold); } .dot-night { background:#5B9BD5; } .dot-convoy { background:var(--green-light); }
+  .role-title { font-size:1rem; font-weight:700; color:var(--gold-light); }
+  .role-subtitle { font-size:0.75rem; color:var(--text-muted); margin-left:auto; }
+  .schedule-body { padding:1rem 1.25rem; }
+  .day-label { font-size:0.7rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold); margin:1.25rem 0 0.6rem; padding-bottom:0.4rem; border-bottom:1px solid var(--border-light); }
+  .day-label:first-child { margin-top:0; }
+  .schedule-blocks { display:flex; flex-direction:column; gap:4px; }
+  .block { display:flex; align-items:stretch; border-radius:5px; overflow:hidden; border:1px solid var(--border-light); min-height:38px; }
+  .block-time { background:var(--dark4); padding:0 0.7rem; display:flex; align-items:center; min-width:108px; font-size:0.72rem; font-weight:700; letter-spacing:0.03em; color:var(--text-muted); border-right:1px solid var(--border); flex-shrink:0; }
+  .block-content { flex:1; padding:0.45rem 0.75rem; display:flex; flex-direction:column; justify-content:center; }
+  .block-title { font-size:0.82rem; font-weight:600; }
+  .block-note { font-size:0.7rem; color:var(--text-muted); margin-top:1px; }
+  .b-wake { background:rgba(212,146,10,0.06); } .b-wake .block-title { color:var(--gold-light); }
+  .b-meal { background:rgba(27,122,78,0.12); } .b-meal .block-title { color:#4FC98A; }
+  .b-work { background:rgba(212,146,10,0.13); } .b-work .block-title { color:var(--gold-light); }
+  .b-break { background:rgba(91,155,213,0.08); } .b-break .block-title { color:#7EB8E8; }
+  .b-rest { background:rgba(15,20,25,0.6); } .b-rest .block-title { color:var(--text-dim); }
+  .b-sleep { background:rgba(50,30,80,0.25); } .b-sleep .block-title { color:#B89EE0; }
+  .b-sport { background:rgba(27,122,78,0.07); } .b-sport .block-title { color:#3BC878; }
+  .b-drive { background:rgba(220,80,30,0.1); } .b-drive .block-title { color:#F4884A; }
+  .b-meet { background:rgba(180,100,200,0.1); } .b-meet .block-title { color:#D48AE8; }
+  .legend { display:flex; flex-wrap:wrap; gap:0.6rem 1.2rem; padding:1rem 1.25rem; border-top:1px solid var(--border-light); background:var(--dark3); }
+  .legend-item { display:flex; align-items:center; gap:0.4rem; font-size:0.7rem; color:var(--text-muted); }
+  .legend-dot { width:8px; height:8px; border-radius:2px; }
+  .summary { display:grid; grid-template-columns:repeat(2,1fr); gap:0.75rem; margin-bottom:1.5rem; }
+  .sum-card { background:var(--dark2); border:1px solid var(--border); border-radius:8px; padding:1rem; text-align:center; }
+  .sum-num { font-size:1.8rem; font-weight:700; color:var(--gold-light); }
+  .sum-lbl { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-top:0.2rem; }
+  .info-box { background:var(--dark3); border:1px solid var(--border); border-left:3px solid var(--gold); border-radius:0 6px 6px 0; padding:0.9rem 1rem; margin-bottom:1.5rem; font-size:0.8rem; color:var(--text-muted); line-height:1.6; }
+  .info-box strong { color:var(--gold-light); display:block; margin-bottom:0.3rem; font-size:0.85rem; }
+  .warn-box { background:rgba(220,80,30,0.08); border:1px solid rgba(220,80,30,0.3); border-left:3px solid #F4884A; border-radius:0 6px 6px 0; padding:0.9rem 1rem; margin-bottom:1.5rem; font-size:0.8rem; color:#F4884A; line-height:1.6; }
+  .warn-box strong { color:#F4884A; display:block; margin-bottom:0.3rem; font-size:0.85rem; }
+  footer { text-align:center; padding:2rem; font-size:0.72rem; color:var(--text-dim); border-top:1px solid var(--border-light); }
+</style>
+</head>
+<body>
+<header>
+  <div class="pickaxe">⛏️</div>
+  <h1>Хаан Шоргоолж Компани</h1>
+  <p>Ажилчдын өдөр тутмын хуваарь — 14/14 ээлж</p>
+  <button class="print-btn" onclick="window.print()">🖨 ХЭВЛЭХ</button>
+</header>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('overview')">Тойм</button>
+  <button class="tab-btn" onclick="showTab('day-office')">Өдрийн Оффис</button>
+  <button class="tab-btn" onclick="showTab('day-driver')">Өдрийн Жолооч</button>
+  <button class="tab-btn" onclick="showTab('convoy')">Цувааны Жолооч</button>
+  <button class="tab-btn" onclick="showTab('night-office')">Шөнийн Оффис</button>
+  <button class="tab-btn" onclick="showTab('night-driver')">Шөнийн Жолооч</button>
+</div>
+
+<div class="container">
+
+<!-- OVERVIEW -->
+<div id="tab-overview" class="tab-content active">
+  <div class="summary">
+    <div class="sum-card"><div class="sum-num">14</div><div class="sum-lbl">Ажлын өдөр</div></div>
+    <div class="sum-card"><div class="sum-num">14</div><div class="sum-lbl">Амралтын өдөр</div></div>
+    <div class="sum-card"><div class="sum-num">12ц</div><div class="sum-lbl">Ээлжийн урт</div></div>
+    <div class="sum-card"><div class="sum-num">6–8ц</div><div class="sum-lbl">Заавал унтах</div></div>
+  </div>
+  <div class="info-box">
+    <strong>Ерөнхий дүрэм</strong>
+    Аливаа ажилтан дор хаяж 6–8 цаг унтсан байна. Хэрэв алжаал ядаргаанд өртсөн бол ахлах ажилтандаа мэдэгдэж ажлаа зогсооно. Ажлаа зогсоосон бол ахлах ажилтны дараагийн зааварчилгааг хүлээнэ.
+  </div>
+  <div class="info-box">
+    <strong>Ээлжийн цаг</strong>
+    Өглөөний ээлж: 07:00 – 19:00 (12 цаг) | Шөнийн ээлж: 19:00 – 07:00 (12 цаг)
+  </div>
+  <div class="role-section">
+    <div class="role-header">
+      <span class="role-dot dot-day"></span>
+      <span class="role-title">5 Үүргийн Харьцуулалт</span>
+    </div>
+    <div class="schedule-body">
+      <table style="width:100%;font-size:0.75rem;border-collapse:collapse;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border);">
+            <th style="text-align:left;padding:0.5rem 0.3rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Үүрэг</th>
+            <th style="text-align:center;padding:0.5rem 0.3rem;color:var(--text-muted);">Босох</th>
+            <th style="text-align:center;padding:0.5rem 0.3rem;color:var(--text-muted);">Ажиллах</th>
+            <th style="text-align:center;padding:0.5rem 0.3rem;color:var(--text-muted);">Унтах</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:0.5rem 0.3rem;color:var(--gold-light);font-weight:600;">Өдрийн Оффис</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:var(--text-muted);">05:30</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;">07:00–19:00</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:#B89EE0;">21:30–05:30</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:0.5rem 0.3rem;color:var(--gold-light);font-weight:600;">Өдрийн Жолооч</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:var(--text-muted);">05:30</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;">07:00–19:00</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:#B89EE0;">21:30–05:30</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:0.5rem 0.3rem;color:var(--gold-light);font-weight:600;">Цувааны Жолооч</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:var(--text-muted);">07:00</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;">09:30–18:00*</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:#B89EE0;">22:30–07:00</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:0.5rem 0.3rem;color:#7EB8E8;font-weight:600;">Шөнийн Оффис</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:var(--text-muted);">18:00</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;">19:00–07:00</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:#B89EE0;">08:30–15:30</td>
+          </tr>
+          <tr>
+            <td style="padding:0.5rem 0.3rem;color:#7EB8E8;font-weight:600;">Шөнийн Жолооч</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:var(--text-muted);">18:00</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;">19:00–07:00</td>
+            <td style="text-align:center;padding:0.5rem 0.3rem;color:#B89EE0;">08:30–15:30</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.68rem;color:var(--text-dim);margin-top:0.5rem;">* Цувааны жолооч: цуваа гарах дараалалаас шалтгаалан өөрчлөгдөх боломжтой</p>
+    </div>
+  </div>
+</div>
+
+<!-- DAY OFFICE -->
+<div id="tab-day-office" class="tab-content">
+  <div class="role-section">
+    <div class="role-header">
+      <span class="role-dot dot-day"></span>
+      <span class="role-title">Өдрийн Ээлжийн Оффис Ажилтан</span>
+      <span class="role-subtitle">07:00–19:00</span>
+    </div>
+    <div class="schedule-body">
+      <div class="day-label">🌅 Өглөөний дэглэм</div>
+      <div class="schedule-blocks">
+        <div class="block b-wake"><div class="block-time">05:30–05:40</div><div class="block-content"><div class="block-title">Босох, сэрэх</div></div></div>
+        <div class="block b-wake"><div class="block-time">05:40–06:00</div><div class="block-content"><div class="block-title">Бэлтгэл</div><div class="block-note">Шүршүүр, хувцас солих, засан чимэглэх</div></div></div>
+        <div class="block b-meal"><div class="block-time">06:00–06:40</div><div class="block-content"><div class="block-title">☕ Өглөөний цай</div><div class="block-note">Хоолны заалд хооллох</div></div></div>
+        <div class="block b-rest"><div class="block-time">06:40–07:00</div><div class="block-content"><div class="block-title">Автобусанд суух — ажилдаа ирэх</div></div></div>
+      </div>
+      <div class="day-label">💼 Ажлын цаг — Эхний хагас</div>
+      <div class="schedule-blocks">
+        <div class="block b-meet"><div class="block-time">07:00–07:30</div><div class="block-content"><div class="block-title">📋 Өглөөний хурал</div></div></div>
+        <div class="block b-work"><div class="block-time">07:30–10:00</div><div class="block-content"><div class="block-title">Ажил — Эхний блок</div></div></div>
+        <div class="block b-break"><div class="block-time">10:00–10:10</div><div class="block-content"><div class="block-title">☕ Богино завсарлага</div><div class="block-note">10 минут</div></div></div>
+        <div class="block b-work"><div class="block-time">10:10–12:40</div><div class="block-content"><div class="block-title">Ажил — Хоёрдугаар блок</div></div></div>
+      </div>
+      <div class="day-label">🍽 Үдийн завсарлага</div>
+      <div class="schedule-blocks">
+        <div class="block b-rest"><div class="block-time">12:40–12:50</div><div class="block-content"><div class="block-title">Өдрийн хоолны автобусанд суух</div></div></div>
+        <div class="block b-meal"><div class="block-time">13:00–13:40</div><div class="block-content"><div class="block-title">🍽 Өдрийн хоол</div></div></div>
+        <div class="block b-rest"><div class="block-time">13:40–14:00</div><div class="block-content"><div class="block-title">Ажилдаа буцах</div></div></div>
+      </div>
+      <div class="day-label">💼 Ажлын цаг — Хоёрдугаар хагас</div>
+      <div class="schedule-blocks">
+        <div class="block b-work"><div class="block-time">14:00–16:00</div><div class="block-content"><div class="block-title">Ажил — Гуравдугаар блок</div></div></div>
+        <div class="block b-break"><div class="block-time">16:00–16:10</div><div class="block-content"><div class="block-title">☕ Богино завсарлага</div><div class="block-note">10 минут</div></div></div>
+        <div class="block b-work"><div class="block-time">16:10–18:50</div><div class="block-content"><div class="block-title">Ажил — Дөрөвдүгээр блок</div></div></div>
+      </div>
+      <div class="day-label">🌇 Ажлын дараах цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-rest"><div class="block-time">18:50–19:00</div><div class="block-content"><div class="block-title">Оройн хоолонд явах</div></div></div>
+        <div class="block b-meal"><div class="block-time">19:00–19:40</div><div class="block-content"><div class="block-title">🍽 Оройн хоол</div></div></div>
+        <div class="block b-rest"><div class="block-time">19:40–20:00</div><div class="block-content"><div class="block-title">Агаарлах</div></div></div>
+        <div class="block b-sport"><div class="block-time">20:00–21:00</div><div class="block-content"><div class="block-title">🏊 Чөлөөт цаг</div><div class="block-note">Спорт заал, усан сан, амрах</div></div></div>
+        <div class="block b-wake"><div class="block-time">21:00–21:30</div><div class="block-content"><div class="block-title">Шөнийн дэглэм</div><div class="block-note">Шүршүүр, унтахад бэлтгэх</div></div></div>
+      </div>
+      <div class="day-label">😴 Унтах — 8 цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-sleep"><div class="block-time">21:30–05:30</div><div class="block-content"><div class="block-title">😴 Унтах — 8 цаг</div></div></div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Ажлын цаг: 12ц</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#D48AE8"></div> Хурал: 30мин</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#B89EE0"></div> Унтах: 8ц</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4FC98A"></div> Хоол: 3 удаа</div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY DRIVER -->
+<div id="tab-day-driver" class="tab-content">
+  <div class="role-section">
+    <div class="role-header">
+      <span class="role-dot dot-day"></span>
+      <span class="role-title">Өдрийн Ээлжийн Жолооч</span>
+      <span class="role-subtitle">07:00–19:00</span>
+    </div>
+    <div class="schedule-body">
+      <div class="day-label">🌅 Өглөөний дэглэм</div>
+      <div class="schedule-blocks">
+        <div class="block b-wake"><div class="block-time">05:30–05:40</div><div class="block-content"><div class="block-title">Босох, сэрэх</div></div></div>
+        <div class="block b-wake"><div class="block-time">05:40–06:00</div><div class="block-content"><div class="block-title">Бэлтгэл</div><div class="block-note">Шүршүүр, хувцас солих</div></div></div>
+        <div class="block b-meal"><div class="block-time">06:00–06:40</div><div class="block-content"><div class="block-title">☕ Өглөөний цай</div></div></div>
+        <div class="block b-rest"><div class="block-time">06:40–07:00</div><div class="block-content"><div class="block-title">Автобусанд суух — ажилдаа ирэх</div></div></div>
+      </div>
+      <div class="day-label">🚗 Ажлын цаг — Эхний хагас</div>
+      <div class="schedule-blocks">
+        <div class="block b-meet"><div class="block-time">07:00–07:30</div><div class="block-content"><div class="block-title">📋 Өглөөний хурал</div></div></div>
+        <div class="block b-work"><div class="block-time">07:30–10:00</div><div class="block-content"><div class="block-title">🚗 Жолоодох — Эхний блок</div></div></div>
+        <div class="block b-break"><div class="block-time">10:00–10:10</div><div class="block-content"><div class="block-title">☕ Богино завсарлага</div><div class="block-note">10 минут — сунгах, тайвшрах</div></div></div>
+        <div class="block b-work"><div class="block-time">10:10–12:40</div><div class="block-content"><div class="block-title">🚗 Жолоодох — Хоёрдугаар блок</div></div></div>
+      </div>
+      <div class="day-label">🍽 Үдийн завсарлага</div>
+      <div class="schedule-blocks">
+        <div class="block b-rest"><div class="block-time">12:40–12:50</div><div class="block-content"><div class="block-title">Өдрийн хоолны автобусанд суух</div></div></div>
+        <div class="block b-meal"><div class="block-time">13:00–13:40</div><div class="block-content"><div class="block-title">🍽 Өдрийн хоол</div></div></div>
+        <div class="block b-rest"><div class="block-time">13:40–14:00</div><div class="block-content"><div class="block-title">Ажилдаа буцах</div></div></div>
+      </div>
+      <div class="day-label">🚗 Ажлын цаг — Хоёрдугаар хагас</div>
+      <div class="schedule-blocks">
+        <div class="block b-work"><div class="block-time">14:00–16:00</div><div class="block-content"><div class="block-title">🚗 Жолоодох — Гуравдугаар блок</div></div></div>
+        <div class="block b-break"><div class="block-time">16:00–16:10</div><div class="block-content"><div class="block-title">☕ Богино завсарлага</div><div class="block-note">10 минут</div></div></div>
+        <div class="block b-work"><div class="block-time">16:10–18:50</div><div class="block-content"><div class="block-title">🚗 Жолоодох — Дөрөвдүгээр блок</div></div></div>
+        <div class="block b-work"><div class="block-time">18:50–19:00</div><div class="block-content"><div class="block-title">Тээврийн хэрэгсэл хүлээлцэх</div><div class="block-note">Шөнийн ээлжид дамжуулах</div></div></div>
+      </div>
+      <div class="day-label">🌇 Ажлын дараах цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-meal"><div class="block-time">19:00–19:40</div><div class="block-content"><div class="block-title">🍽 Оройн хоол</div></div></div>
+        <div class="block b-rest"><div class="block-time">19:40–20:00</div><div class="block-content"><div class="block-title">Агаарлах</div><div class="block-note">Нуруу сунгах — жолоочид чухал</div></div></div>
+        <div class="block b-sport"><div class="block-time">20:00–21:00</div><div class="block-content"><div class="block-title">🏋️ Чөлөөт цаг</div><div class="block-note">Биеийн тамир, нуруу сунгах дасгал</div></div></div>
+        <div class="block b-wake"><div class="block-time">21:00–21:30</div><div class="block-content"><div class="block-title">Шөнийн дэглэм</div></div></div>
+      </div>
+      <div class="day-label">😴 Унтах — 8 цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-sleep"><div class="block-time">21:30–05:30</div><div class="block-content"><div class="block-title">😴 Унтах — 8 цаг</div></div></div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Жолоодох: 12ц</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#B89EE0"></div> Унтах: 8ц</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4FC98A"></div> Хоол: 3 удаа</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONVOY -->
+<div id="tab-convoy" class="tab-content">
+  <div class="warn-box">
+    <strong>⚠️ Анхааруулга</strong>
+    Цувааны жолоочийн хуваарь нь цуваа гарах дараалалаас шалтгаалан өөрчлөгдөх боломжтой. Доорх хуваарь нь ойролцоо заавар болно.
+  </div>
+  <div class="role-section">
+    <div class="role-header">
+      <span class="role-dot dot-convoy"></span>
+      <span class="role-title">Цувааны Жолооч — Аяллын Өдөр</span>
+      <span class="role-subtitle">~200км аялал</span>
+    </div>
+    <div class="schedule-body">
+      <div class="day-label">🌅 Өглөөний дэглэм</div>
+      <div class="schedule-blocks">
+        <div class="block b-wake"><div class="block-time">07:00–07:30</div><div class="block-content"><div class="block-title">Босох, бэлтгэл</div><div class="block-note">Шүршүүр, хувцас солих</div></div></div>
+        <div class="block b-meal"><div class="block-time">07:30–08:20</div><div class="block-content"><div class="block-title">☕ Өглөөний цай</div><div class="block-note">Хоолны заалд — аяллаас өмнө заавал хооллох</div></div></div>
+        <div class="block b-rest"><div class="block-time">08:20–08:40</div><div class="block-content"><div class="block-title">Автобусанд суух</div></div></div>
+        <div class="block b-drive"><div class="block-time">08:50–09:20</div><div class="block-content"><div class="block-title">Машин шалгах</div><div class="block-note">Дугуй, тос, түлш, тоног шалгах</div></div></div>
+      </div>
+      <div class="day-label">🚛 Аялал — Явах чиглэл</div>
+      <div class="schedule-blocks">
+        <div class="block b-drive"><div class="block-time">09:30–10:30</div><div class="block-content"><div class="block-title">🚛 Явах — Эхний блок</div></div></div>
+        <div class="block b-break"><div class="block-time">10:30–10:45</div><div class="block-content"><div class="block-title">⏸ Амрах — 15 минут</div></div></div>
+        <div class="block b-drive"><div class="block-time">10:45–12:00</div><div class="block-content"><div class="block-title">🚛 Явах — Хоёрдугаар блок</div></div></div>
+        <div class="block b-break"><div class="block-time">13:00–13:15</div><div class="block-content"><div class="block-title">⏸ Амрах — 15 минут</div></div></div>
+        <div class="block b-drive"><div class="block-time">13:15–14:20</div><div class="block-content"><div class="block-title">🚛 Явах — Гуравдугаар блок</div></div></div>
+        <div class="block b-drive"><div class="block-time">14:20–15:00</div><div class="block-content"><div class="block-title">Буулгалтын цэгт хүрэх — ачаа буулгах хүлээх</div><div class="block-note">14:20 цагт хүрч ачаагаа буулгана</div></div></div>
+      </div>
+      <div class="day-label">🚛 Аялал — Буцах чиглэл</div>
+      <div class="schedule-blocks">
+        <div class="block b-drive"><div class="block-time">15:00–16:00</div><div class="block-content"><div class="block-title">🚛 Буцах — Эхний блок</div><div class="block-note">Хоосон машинтай</div></div></div>
+        <div class="block b-break"><div class="block-time">16:00–16:10</div><div class="block-content"><div class="block-title">⏸ Амрах — 10 минут</div></div></div>
+        <div class="block b-drive"><div class="block-time">16:10–17:00</div><div class="block-content"><div class="block-title">🚛 Буцах — Хоёрдугаар блок</div></div></div>
+        <div class="block b-break"><div class="block-time">17:00–17:10</div><div class="block-content"><div class="block-title">⏸ Амрах — 10 минут</div></div></div>
+        <div class="block b-drive"><div class="block-time">17:10–18:00</div><div class="block-content"><div class="block-title">🚛 Буцах — Гуравдугаар блок</div></div></div>
+        <div class="block b-rest"><div class="block-time">18:00–18:10</div><div class="block-content"><div class="block-title">Сайтад ирэх — машин тулгах</div></div></div>
+        <div class="block b-rest"><div class="block-time">18:10–18:20</div><div class="block-content"><div class="block-title">Автобусанд суух</div></div></div>
+      </div>
+      <div class="day-label">🌇 Ажлын дараах цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-meal"><div class="block-time">18:20–19:00</div><div class="block-content"><div class="block-title">🍽 Оройн хоол</div></div></div>
+        <div class="block b-rest"><div class="block-time">19:00–19:30</div><div class="block-content"><div class="block-title">Агаарлах</div><div class="block-note">Нуруу сунгах, алхах</div></div></div>
+        <div class="block b-sport"><div class="block-time">19:30–22:00</div><div class="block-content"><div class="block-title">🏊 Чөлөөт цаг</div><div class="block-note">Усан сан, спорт заал, ном, кино</div></div></div>
+        <div class="block b-wake"><div class="block-time">22:00–22:30</div><div class="block-content"><div class="block-title">Унтах бэлтгэл</div><div class="block-note">Шүршүүр, шүд угаах</div></div></div>
+      </div>
+      <div class="day-label">😴 Унтах — 8.5 цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-sleep"><div class="block-time">22:30–07:00</div><div class="block-content"><div class="block-title">😴 Унтах — 8.5 цаг</div><div class="block-note">Маш чухал: дараагийн аяллаас өмнөх бүрэн амралт</div></div></div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#F4884A"></div> Жолоодох</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#C8C84A"></div> Зогсоол/Хүлээх</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#B89EE0"></div> Унтах: 8.5ц</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#3BC878"></div> Чөлөөт: ~2.5ц</div>
+    </div>
+  </div>
+</div>
+
+<!-- NIGHT OFFICE -->
+<div id="tab-night-office" class="tab-content">
+  <div class="role-section">
+    <div class="role-header">
+      <span class="role-dot dot-night"></span>
+      <span class="role-title">Шөнийн Ээлжийн Оффис Ажилтан</span>
+      <span class="role-subtitle">19:00–07:00</span>
+    </div>
+    <div class="schedule-body">
+      <div class="day-label">🌆 Ажлын өмнөх дэглэм</div>
+      <div class="schedule-blocks">
+        <div class="block b-wake"><div class="block-time">17:30–17:45</div><div class="block-content"><div class="block-title">Босох, сэрэх</div></div></div>
+        <div class="block b-wake"><div class="block-time">17:45–18:10</div><div class="block-content"><div class="block-title">Бэлтгэл</div><div class="block-note">Шүршүүр, ажлын хувцас</div></div></div>
+        <div class="block b-meal"><div class="block-time">18:10–18:45</div><div class="block-content"><div class="block-title">🍽 Оройн хоол (ажлаас өмнө)</div></div></div>
+        <div class="block b-rest"><div class="block-time">18:45–19:00</div><div class="block-content"><div class="block-title">Автобусанд суух — ажилдаа ирэх</div></div></div>
+      </div>
+      <div class="day-label">🌙 Ажлын цаг — Эхний хагас</div>
+      <div class="schedule-blocks">
+        <div class="block b-work"><div class="block-time">19:00–21:30</div><div class="block-content"><div class="block-title">Ажил — Эхний блок</div></div></div>
+        <div class="block b-break"><div class="block-time">21:30–21:45</div><div class="block-content"><div class="block-title">☕ Богино завсарлага #1</div></div></div>
+        <div class="block b-work"><div class="block-time">21:45–01:00</div><div class="block-content"><div class="block-title">Ажил — Хоёрдугаар блок</div></div></div>
+      </div>
+      <div class="day-label">🍽 Шөнийн хоол</div>
+      <div class="schedule-blocks">
+        <div class="block b-meal"><div class="block-time">01:00–02:00</div><div class="block-content"><div class="block-title">🍽 Шөнийн хоол</div></div></div>
+      </div>
+      <div class="day-label">🌙 Ажлын цаг — Хоёрдугаар хагас</div>
+      <div class="schedule-blocks">
+        <div class="block b-work"><div class="block-time">02:00–04:00</div><div class="block-content"><div class="block-title">Ажил — Гуравдугаар блок</div><div class="block-note">02:00–04:00 хамгийн нойрмог үе — сэрэмжтэй байх</div></div></div>
+        <div class="block b-break"><div class="block-time">04:00–04:15</div><div class="block-content"><div class="block-title">☕ Богино завсарлага #2</div></div></div>
+        <div class="block b-work"><div class="block-time">04:15–07:00</div><div class="block-content"><div class="block-title">Ажил — Дөрөвдүгээр блок</div><div class="block-note">Тайлан дуусгах, өглөөний ээлжид дамжуулах</div></div></div>
+      </div>
+      <div class="day-label">🌅 Ажлын дараах дэглэм</div>
+      <div class="schedule-blocks">
+        <div class="block b-meal"><div class="block-time">07:00–07:45</div><div class="block-content"><div class="block-title">☕ Өглөөний цай (ажлын дараа)</div></div></div>
+        <div class="block b-rest"><div class="block-time">07:45–08:30</div><div class="block-content"><div class="block-title">Шүршүүр, унтах орчин бэлтгэх</div></div></div>
+      </div>
+      <div class="day-label">😴 Унтах — 7 цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-sleep"><div class="block-time">08:30–15:30</div><div class="block-content"><div class="block-title">😴 Унтах — 7 цаг</div><div class="block-note">Гэрэл хориглосон өрөөнд</div></div></div>
+      </div>
+      <div class="day-label">🌤 Чөлөөт цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-rest"><div class="block-time">15:30–16:00</div><div class="block-content"><div class="block-title">Аажуу босох</div></div></div>
+        <div class="block b-meal"><div class="block-time">16:00–16:30</div><div class="block-content"><div class="block-title">🍽 Хоол</div></div></div>
+        <div class="block b-sport"><div class="block-time">16:30–17:30</div><div class="block-content"><div class="block-title">🏊 Спорт заал / Усан сан</div></div></div>
+        <div class="block b-rest"><div class="block-time">17:30–18:00</div><div class="block-content"><div class="block-title">Чөлөөт цаг — ажилдаа бэлтгэх</div></div></div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#7EB8E8"></div> Ажил: 12ц</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#B89EE0"></div> Унтах: 7ц</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4FC98A"></div> Хоол: 3 удаа</div>
+    </div>
+  </div>
+</div>
+
+<!-- NIGHT DRIVER -->
+<div id="tab-night-driver" class="tab-content">
+  <div class="role-section">
+    <div class="role-header">
+      <span class="role-dot dot-night"></span>
+      <span class="role-title">Шөнийн Ээлжийн Жолооч</span>
+      <span class="role-subtitle">19:00–07:00</span>
+    </div>
+    <div class="schedule-body">
+      <div class="day-label">🌆 Ажлын өмнөх дэглэм</div>
+      <div class="schedule-blocks">
+        <div class="block b-wake"><div class="block-time">17:30–17:45</div><div class="block-content"><div class="block-title">Босох, сэрэх</div></div></div>
+        <div class="block b-wake"><div class="block-time">17:45–18:10</div><div class="block-content"><div class="block-title">Бэлтгэл</div><div class="block-note">Шүршүүр, ажлын хувцас</div></div></div>
+        <div class="block b-meal"><div class="block-time">18:10–18:45</div><div class="block-content"><div class="block-title">🍽 Оройн хоол (ажлаас өмнө)</div></div></div>
+        <div class="block b-rest"><div class="block-time">18:45–19:00</div><div class="block-content"><div class="block-title">Автобусанд суух — ажилдаа ирэх</div></div></div>
+      </div>
+      <div class="day-label">🌙 Жолоодох — Эхний хагас</div>
+      <div class="schedule-blocks">
+        <div class="block b-work"><div class="block-time">19:00–19:15</div><div class="block-content"><div class="block-title">Тээврийн хэрэгсэл хүлээн авах</div></div></div>
+        <div class="block b-work"><div class="block-time">19:15–21:30</div><div class="block-content"><div class="block-title">🚗 Жолоодох блок #1</div></div></div>
+        <div class="block b-break"><div class="block-time">21:30–21:45</div><div class="block-content"><div class="block-title">☕ Богино завсарлага #1</div><div class="block-note">15 мин — сунгах, тайвшрах</div></div></div>
+        <div class="block b-work"><div class="block-time">21:45–01:00</div><div class="block-content"><div class="block-title">🚗 Жолоодох блок #2</div></div></div>
+      </div>
+      <div class="day-label">🍽 Шөнийн хоол</div>
+      <div class="schedule-blocks">
+        <div class="block b-meal"><div class="block-time">01:00–02:00</div><div class="block-content"><div class="block-title">🍽 Шөнийн хоол</div></div></div>
+      </div>
+      <div class="day-label">🌙 Жолоодох — Хоёрдугаар хагас</div>
+      <div class="schedule-blocks">
+        <div class="block b-work"><div class="block-time">02:00–04:15</div><div class="block-content"><div class="block-title">🚗 Жолоодох блок #3</div><div class="block-note">⚠️ 02:00–04:00 хамгийн аюултай цаг — нойр дарах эрсдэл өндөр</div></div></div>
+        <div class="block b-break"><div class="block-time">04:15–04:30</div><div class="block-content"><div class="block-title">☕ Богино завсарлага #2</div></div></div>
+        <div class="block b-work"><div class="block-time">04:30–06:45</div><div class="block-content"><div class="block-title">🚗 Жолоодох блок #4</div></div></div>
+        <div class="block b-work"><div class="block-time">06:45–07:00</div><div class="block-content"><div class="block-title">Машин хүлээлцэх</div><div class="block-note">Өдрийн ээлжийн жолоочид дамжуулах</div></div></div>
+      </div>
+      <div class="day-label">🌅 Ажлын дараах дэглэм</div>
+      <div class="schedule-blocks">
+        <div class="block b-meal"><div class="block-time">07:00–07:45</div><div class="block-content"><div class="block-title">☕ Өглөөний цай (ажлын дараа)</div></div></div>
+        <div class="block b-rest"><div class="block-time">07:45–08:30</div><div class="block-content"><div class="block-title">Шүршүүр, нуруу сунгах, унтах бэлтгэл</div></div></div>
+      </div>
+      <div class="day-label">😴 Унтах — 7 цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-sleep"><div class="block-time">08:30–15:30</div><div class="block-content"><div class="block-title">😴 Унтах — 7 цаг</div><div class="block-note">Гэрэл хориглосон өрөөнд</div></div></div>
+      </div>
+      <div class="day-label">🌤 Чөлөөт цаг</div>
+      <div class="schedule-blocks">
+        <div class="block b-rest"><div class="block-time">15:30–16:00</div><div class="block-content"><div class="block-title">Аажуу босох</div></div></div>
+        <div class="block b-meal"><div class="block-time">16:00–16:30</div><div class="block-content"><div class="block-title">🍽 Хоол</div></div></div>
+        <div class="block b-sport"><div class="block-time">16:30–17:30</div><div class="block-content"><div class="block-title">🏋️ Нуруу/Бие сунгах дасгал</div><div class="block-note">Жолоочид нуруу сунгах онцгой тустай</div></div></div>
+        <div class="block b-rest"><div class="block-time">17:30–18:00</div><div class="block-content"><div class="block-title">Чөлөөт цаг — ажилдаа бэлтгэх</div></div></div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#7EB8E8"></div> Жолоодох: 12ц</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#B89EE0"></div> Унтах: 7ц</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4FC98A"></div> Хоол: 3 удаа</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#F4884A"></div> ⚠️ 02:00–04:00 хамгийн аюултай цаг</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<footer>⛏️ Хаан Шоргоолж Компани &nbsp;|&nbsp; 14/14 Ээлжийн Өдөр Тутмын Хуваарь</footer>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
